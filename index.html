@@ -4,28 +4,16 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>Lumos Stories — Lectures (Démo)</title>
-  <meta name="description" content="Lumos Stories : plateforme de lecture élégante. 10 histoires originales, parallaxe fluide, recherche, filtres, favoris et lecteur confortable."/>
-  <meta name="theme-color" content="#0F1222"/>
+  <meta name="description" content="Lumos Stories : plateforme de lecture élégante. 10 histoires originales, parallaxe fluide, recherche, filtres, favoris, lecteur confortable."/>
+  <meta name="theme-color" content="#ffffff"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
-
   <style>
     :root{
-      /* Palette claire élégante */
-      --bg:#F6F7FB;          /* fond principal (blanc sable) */
-      --panel:#FFFFFF;       /* cartes */
-      --ink:#101426;         /* texte principal */
-      --muted:#687089;       /* texte secondaire */
-      --line:#E6E9F2;        /* bordures */
-      --accent:#6C5CE7;      /* violet */
-      --accent-2:#00C2FF;    /* cyan */
-      --radius:16px;
-      --shadow:0 18px 60px rgba(10,20,40,.08);
-      --maxw:1200px;
-      --glass:rgba(255,255,255,.65);
-      --glass-b:rgba(16,20,38,.08);
+      --bg:#F6F7FB; --panel:#FFFFFF; --ink:#101426; --muted:#687089; --line:#E6E9F2;
+      --accent:#6C5CE7; --accent-2:#00C2FF;
+      --radius:16px; --shadow:0 18px 60px rgba(10,20,40,.08); --maxw:1200px;
     }
-
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{
@@ -40,8 +28,8 @@
     a{color:inherit;text-decoration:none}
     .container{max-width:var(--maxw);margin:auto;padding-inline:24px}
 
-    /* ===== Header ===== */
-    header{position:sticky;top:0;z-index:80;background:rgba(246,247,251,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    /* ===== Header (opaque) ===== */
+    header{position:sticky;top:0;z-index:80;background:#ffffff;border-bottom:1px solid var(--line)}
     .nav{display:flex;align-items:center;gap:14px;min-height:76px}
     .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
     .logo-mark{width:26px;height:26px;border-radius:10px;background:
@@ -51,7 +39,6 @@
     nav a{font-weight:800;position:relative}
     nav a:after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
     nav a:hover:after{width:100%}
-
     .actions{display:flex;align-items:center;gap:10px}
     .search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.45rem .6rem;box-shadow:0 6px 20px rgba(10,20,40,.05)}
     .search input{border:0;background:transparent;color:var(--ink);outline:none;min-width:160px}
@@ -65,7 +52,7 @@
     /* Menu mobile (opaque) */
     .hamburger{display:none;flex-direction:column;gap:4px;border:0;background:#fff;color:#101426;border-radius:10px;padding:10px;border:1px solid var(--line)}
     .hamburger span{width:24px;height:2px;background:#101426}
-    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:.25s;z-index:79}
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:.25s;z-index:79}
     .backdrop.show{opacity:1;visibility:visible}
     .drawer{position:fixed;top:0;right:0;height:100%;width:min(84vw,380px);transform:translateX(100%);transition:.3s;z-index:80;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column}
     .drawer.open{transform:translateX(0)}
@@ -98,7 +85,7 @@
     .grid-articles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
     .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
     .post{display:flex;flex-direction:column}
-    .post img{aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--line)}
+    .post img{width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--line)}
     .post .content{padding:16px}
     .meta{display:flex;gap:8px;align-items:center;color:#7d88a8;font-size:14px;flex-wrap:wrap}
     .tags{display:flex;gap:8px;flex-wrap:wrap}
@@ -121,6 +108,9 @@
     .reader{overflow:auto;padding:22px}
     .reader h2{margin:0 0 8px}
     .reader p{color:#2b3350}
+
+    /* CTA bandeau */
+    .band{padding:22px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#ffffff,#f7f8fd);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;box-shadow:var(--shadow)}
 
     /* Footer & misc */
     footer{padding:50px 0;border-top:1px solid var(--line);background:#fff;color:#5b6582}
@@ -204,8 +194,8 @@
         </div>
       </div>
       <div class="hero-visual">
-        <img src="https://picsum.photos/seed/lumos-hero/1600/1100" alt="Lecteur élégant sur un bureau lumineux (HD)"/>
-        <img class="layer" data-speed="0.06" src="https://picsum.photos/seed/lumos-overlay/800/400" alt="" style="right:-40px;bottom:-20px;opacity:.22;mix-blend:screen">
+        <img src="https://picsum.photos/seed/lumos-hero/1600/1100" alt="Lecteur élégant sur un bureau lumineux (HD)" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        <img class="layer" data-speed="0.06" src="https://picsum.photos/seed/lumos-overlay/800/400" alt="" style="right:-40px;bottom:-20px;opacity:.22;mix-blend:screen" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       </div>
     </div>
   </section>
@@ -238,6 +228,20 @@
     <h2 class="title">À propos</h2>
     <div class="card" style="padding:18px">
       <p class="sub" style="margin:0">Lumos Stories est une démo : interface premium, parallaxe doux, lecteur confortable. Histoires fictives mais plausibles — parfait pour votre portfolio.</p>
+    </div>
+  </section>
+
+  <!-- ===== CTA démo (après À propos) ===== -->
+  <section id="cta" class="container">
+    <div class="band">
+      <div>
+        <h3 style="margin:0 0 6px">Intéressé par une démo sur mesure ?</h3>
+        <p class="sub" style="margin:0">Contacte directement Martial HOSSOU (CEO — CREATIVE ENTREPRISE) pour un site de lecture adapté à ton projet.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn primary" href="https://wa.me/22952964028" target="_blank" rel="noopener">Parler sur WhatsApp</a>
+        <a class="btn" href="https://facebook.com/creativeentreprise" target="_blank" rel="noopener">Voir CREATIVE ENTREPRISE</a>
+      </div>
     </div>
   </section>
 
@@ -384,15 +388,30 @@
 
     const GENRES=['Tout','Romance','Fantastique','Science-Fiction','Thriller','Historique','Aventure','Mystère','Horreur','Contemporain','Cyberpunk'];
 
-    /* ===== Render helpers ===== */
+    /* ===== Helpers & mounts ===== */
     const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
     const featuredList=$('#featuredList'), shelf=$('#shelf'), emptyShelf=$('#emptyShelf');
     const chips=$('#chips'), grid=$('#grid'), filtersMobile=$('#filtersMobile');
     const q=$('#q'), q2=$('#q2');
 
-    function card(st,small=false){
+    function fallbackSVG(w=1200,h=900,text='Image'){
+      const svg = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='%23e8ecff'/><stop offset='1' stop-color='%23f5fbff'/></linearGradient></defs><rect width='100%' height='100%' fill='url(%23g)'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23687089' font-family='Inter,Arial' font-size='42'>${text}</text></svg>`);
+      return `data:image/svg+xml;charset=UTF-8,${svg}`;
+    }
+    function secureImages(){
+      $$('img').forEach(img=>{
+        img.referrerPolicy = img.referrerPolicy || 'no-referrer';
+        img.loading = img.loading || 'lazy';
+        img.decoding = img.decoding || 'async';
+        const w = img.getAttribute('width') || 1200;
+        const h = img.getAttribute('height') || 900;
+        img.onerror = ()=>{ img.onerror=null; img.src=fallbackSVG(w,h,'Visuel'); };
+      });
+    }
+
+    function card(st){
       return `<article class="post card" data-id="${st.id}" data-genre="${st.genre}" data-title="${st.title.toLowerCase()}">
-        <img src="${st.img}" alt="${st.title}" loading="lazy" decoding="async">
+        <img src="${st.img}" alt="${st.title}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <div class="content">
           <div class="meta"><span class="tag">${st.genre}</span> · <span>${st.min} min</span></div>
           <h3>${st.title}</h3>
@@ -404,13 +423,11 @@
         </div>
       </article>`;
     }
-
     function mountFeatured(){
       const picks=['s1','s2','s10'].map(id=>STORIES.find(s=>s.id===id));
       featuredList.innerHTML=picks.map(s=>card(s)).join('');
     }
-
-    function mountGrid(list=STORIES){ grid.innerHTML=list.map(s=>card(s)).join(''); }
+    function mountGrid(list=STORIES){ grid.innerHTML=list.map(s=>card(s)).join(''); secureImages(); }
 
     /* ===== Filtres & recherche ===== */
     function mountChips(){
@@ -433,7 +450,7 @@
 
     /* ===== Favoris (bibliothèque) ===== */
     const KEY_FAV='LUMOS_FAV';
-    const KEY_POS='LUMOS_POS'; // progression par histoire
+    const KEY_POS='LUMOS_POS';
     function favs(){ try{return JSON.parse(localStorage.getItem(KEY_FAV)||'[]')}catch{return[]} }
     function saveFavs(arr){ localStorage.setItem(KEY_FAV, JSON.stringify(arr)); }
     function toggleFav(id){
@@ -441,62 +458,63 @@
     }
     function renderShelf(){
       const list=favs().map(id=>STORIES.find(s=>s.id===id)).filter(Boolean);
-      shelf.innerHTML=list.map(s=>card(s,true)).join('');
+      shelf.innerHTML=list.map(s=>card(s)).join('');
       emptyShelf.style.display=list.length?'none':'block';
+      secureImages();
     }
 
     /* ===== Lecteur ===== */
-    const modal=$('#modal'), reader=$('#reader'), storyTitle=$('#storyTitle'), progressBar=$('#progressBar'), closeModal=$('#closeModal'), favBtn=$('#toggleFav'), smaller=$('#smaller'), bigger=$('#bigger');
+    const modal=document.getElementById('modal'), reader=document.getElementById('reader'), storyTitle=document.getElementById('storyTitle'), progressBar=document.getElementById('progressBar'), closeModal=document.getElementById('closeModal'), favBtn=document.getElementById('toggleFav'), smaller=document.getElementById('smaller'), bigger=document.getElementById('bigger');
     let currentId=null, fontScale=1;
 
     function openStory(id){
       const s=STORIES.find(x=>x.id===id); if(!s) return;
-      currentId=id;
-      storyTitle.textContent=s.title;
-      reader.innerHTML=s.html;
+      currentId=id; storyTitle.textContent=s.title; reader.innerHTML=s.html;
       modal.classList.add('show');
-      // progression
       const pos=loadPos(id);
       reader.scrollTop=Math.round(pos*(reader.scrollHeight-reader.clientHeight));
-      updateFavButton();
-      updateProgress();
+      updateFavButton(); updateProgress(); secureImages();
     }
     function closeStory(){ modal.classList.remove('show'); currentId=null; }
     closeModal.addEventListener('click',closeStory);
     modal.addEventListener('click',e=>{ if(e.target===modal) closeStory(); });
 
-    // Progression
-    function savePos(id,ratio){
-      const map=loadAllPos(); map[id]=ratio; localStorage.setItem(KEY_POS, JSON.stringify(map));
-    }
     function loadAllPos(){ try{return JSON.parse(localStorage.getItem(KEY_POS)||'{}')}catch{return{}} }
+    function savePos(id,ratio){ const map=loadAllPos(); map[id]=ratio; localStorage.setItem(KEY_POS, JSON.stringify(map)); }
     function loadPos(id){ return loadAllPos()[id]||0 }
     function updateProgress(){
       const h=reader.scrollHeight-reader.clientHeight; const p=h>0?(reader.scrollTop/h):0; progressBar.style.width=(p*100).toFixed(1)+'%';
       if(currentId) savePos(currentId, p);
     }
-    reader.addEventListener('scroll',()=>updateProgress());
+    reader.addEventListener('scroll',updateProgress);
 
-    // Taille police
-    function applyScale(){ reader.style.fontSize=(16*fontScale)+'px'; reader.querySelectorAll('h2,h3').forEach(h=>h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*fontScale/1.0)+'px'); }
+    function applyScale(){ reader.style.fontSize=(16*fontScale)+'px'; reader.querySelectorAll('h2,h3').forEach(h=>h.style.fontSize=''); }
     smaller.addEventListener('click',()=>{fontScale=Math.max(.9, fontScale-.1); applyScale();});
     bigger.addEventListener('click',()=>{fontScale=Math.min(1.5, fontScale+.1); applyScale();});
 
-    // Favori depuis lecteur
     function updateFavButton(){ const liked=favs().includes(currentId); favBtn.textContent = liked ? '★ Retirer' : '★ Favori'; }
     favBtn.addEventListener('click',()=>{ if(!currentId) return; toggleFav(currentId); updateFavButton(); });
 
-    // Délégations (ouvrir/ajouter)
     document.body.addEventListener('click',e=>{
       const open=e.target.closest('[data-open]'); if(open){ openStory(open.getAttribute('data-open')); }
       const add=e.target.closest('[data-fav]'); if(add){ toggleFav(add.getAttribute('data-fav')); }
     });
 
     /* ===== Init ===== */
-    mountFeatured(); mountChips(); mountGrid(STORIES); renderShelf(); filterList();
+    function mountFeatured(){ const picks=['s1','s2','s10'].map(id=>STORIES.find(s=>s.id===id)); featuredList.innerHTML=picks.map(s=>card(s)).join(''); }
+    mountFeatured();
+    (function mountChipsInit(){
+      const make=g=>`<button class="chip${g==='Tout'?' active':''}" data-cat="${g}">${g}</button>`;
+      chips.innerHTML=GENRES.map(make).join(''); filtersMobile.innerHTML=GENRES.map(make).join('');
+    })();
+    function filterListInit(){ const active='Tout'; let list=STORIES; mountGrid(list); }
+    function mountGrid(list=STORIES){ grid.innerHTML=list.map(s=>card(s)).join(''); secureImages(); }
+    filterListInit(); renderShelf(); secureImages();
 
     /* ===== Popup crédit 10s ===== */
-    const popup=$('#popup'),closePopup=$('#closePopup'); setTimeout(()=>popup.classList.add('show'), 10000); closePopup?.addEventListener('click',()=>popup.classList.remove('show'));
+    const popup=document.getElementById('popup'), closePopup=document.getElementById('closePopup');
+    setTimeout(()=>popup.classList.add('show'), 10000);
+    closePopup?.addEventListener('click',()=>popup.classList.remove('show'));
   </script>
 </body>
 </html>
