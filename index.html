@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Lumos Stories — Lectures (Démo)</title>
+  <meta name="description" content="Lumos Stories : plateforme de lecture élégante. 10 histoires originales, parallaxe fluide, recherche, filtres, favoris et lecteur confortable."/>
+  <meta name="theme-color" content="#0F1222"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Palette claire élégante */
+      --bg:#F6F7FB;          /* fond principal (blanc sable) */
+      --panel:#FFFFFF;       /* cartes */
+      --ink:#101426;         /* texte principal */
+      --muted:#687089;       /* texte secondaire */
+      --line:#E6E9F2;        /* bordures */
+      --accent:#6C5CE7;      /* violet */
+      --accent-2:#00C2FF;    /* cyan */
+      --radius:16px;
+      --shadow:0 18px 60px rgba(10,20,40,.08);
+      --maxw:1200px;
+      --glass:rgba(255,255,255,.65);
+      --glass-b:rgba(16,20,38,.08);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;color:var(--ink);background:
+        radial-gradient(1200px 700px at -10% -10%, rgba(108,92,231,.09), transparent 60%),
+        radial-gradient(900px 600px at 120% -20%, rgba(0,194,255,.08), transparent 55%),
+        var(--bg);
+      font-family:Outfit,Inter,system-ui,-apple-system,Segoe UI,Roboto,"Noto Sans",sans-serif;
+      line-height:1.75; overflow-x:hidden;
+    }
+    img{max-width:100%;height:auto;display:block}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:var(--maxw);margin:auto;padding-inline:24px}
+
+    /* ===== Header ===== */
+    header{position:sticky;top:0;z-index:80;background:rgba(246,247,251,.75);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .nav{display:flex;align-items:center;gap:14px;min-height:76px}
+    .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+    .logo-mark{width:26px;height:26px;border-radius:10px;background:
+      conic-gradient(from 240deg,#cfd6ff,var(--accent) 25%,#cdeeff 65%,var(--accent-2) 85%,#cfd6ff)}
+    .logo{font-weight:800;letter-spacing:.2px}
+    nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+    nav a{font-weight:800;position:relative}
+    nav a:after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .25s}
+    nav a:hover:after{width:100%}
+
+    .actions{display:flex;align-items:center;gap:10px}
+    .search{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.45rem .6rem;box-shadow:0 6px 20px rgba(10,20,40,.05)}
+    .search input{border:0;background:transparent;color:var(--ink);outline:none;min-width:160px}
+
+    .btn{display:inline-flex;align-items:center;gap:10px;padding:.65rem 1rem;border-radius:12px;border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff, #f9faff);color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(10,20,40,.06)}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:#fff}
+    .chip{padding:.45rem .75rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+    .chip.active{outline:2px solid rgba(108,92,231,.35)}
+
+    /* Menu mobile (opaque) */
+    .hamburger{display:none;flex-direction:column;gap:4px;border:0;background:#fff;color:#101426;border-radius:10px;padding:10px;border:1px solid var(--line)}
+    .hamburger span{width:24px;height:2px;background:#101426}
+    .backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:.25s;z-index:79}
+    .backdrop.show{opacity:1;visibility:visible}
+    .drawer{position:fixed;top:0;right:0;height:100%;width:min(84vw,380px);transform:translateX(100%);transition:.3s;z-index:80;background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+    .drawer-close{border:0;background:var(--accent);color:#fff;padding:.55rem 1rem;border-radius:10px;font-weight:900}
+    .drawer-body a,.drawer-body .search{display:block;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:800}
+    .drawer-body .filters{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px}
+
+    /* ===== Parallaxe ===== */
+    .parallax{position:relative;overflow:clip}
+    .layer{position:absolute;inset:auto;pointer-events:none;will-change:transform;filter:blur(.3px)}
+    .glow{position:absolute;inset:auto;border-radius:50%;filter:blur(28px);opacity:.8}
+
+    /* ===== Hero ===== */
+    .hero{position:relative;border-bottom:1px solid var(--line)}
+    .hero .container{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;min-height:74vh;padding-block:86px}
+    h1{font-weight:800;font-size:clamp(34px,5.4vw,70px);line-height:1.05;margin:0 0 10px;letter-spacing:.2px}
+    .lead{color:var(--muted);max-width:62ch}
+    .hero-visual{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);background:#ffffff}
+    .hero-visual img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;transform:scale(1);transition:transform .3s ease-out}
+
+    /* ===== Sections ===== */
+    section{padding-block:80px}
+    .title{font-size:30px;margin:0 0 10px}
+    .sub{color:#7c86a4;margin:0 0 26px}
+    .chips{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+
+    /* Grilles */
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .grid-articles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    .card{border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+    .post{display:flex;flex-direction:column}
+    .post img{aspect-ratio:4/3;object-fit:cover;border-bottom:1px solid var(--line)}
+    .post .content{padding:16px}
+    .meta{display:flex;gap:8px;align-items:center;color:#7d88a8;font-size:14px;flex-wrap:wrap}
+    .tags{display:flex;gap:8px;flex-wrap:wrap}
+    .tag{display:inline-block;padding:.3rem .6rem;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:12px}
+    .post h3{margin:6px 0 6px}
+
+    /* Bibliothèque (favoris) */
+    .shelf{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(240px,26vw,320px);gap:14px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+    .shelf .post{scroll-snap-align:start}
+
+    /* Modal lecteur */
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.25s;z-index:90}
+    .modal.show{opacity:1;visibility:visible}
+    .modal-inner{width:min(94vw,980px);max-height:92vh;border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 70px rgba(10,20,40,.2)}
+    .modal-head{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#f7f8fd}
+    .controls{display:flex;align-items:center;gap:8px}
+    .ctrl{border:1px solid var(--line);background:#fff;padding:.4rem .6rem;border-radius:10px;font-weight:800;cursor:pointer}
+    .progress{height:4px;background:#e9edfa}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .12s}
+    .reader{overflow:auto;padding:22px}
+    .reader h2{margin:0 0 8px}
+    .reader p{color:#2b3350}
+
+    /* Footer & misc */
+    footer{padding:50px 0;border-top:1px solid var(--line);background:#fff;color:#5b6582}
+    .foot{max-width:var(--maxw);margin:auto;text-align:center;padding-inline:24px}
+    .foot a{color:#3a63d3;text-decoration:underline}
+    .to-top{position:fixed;right:16px;bottom:16px;width:46px;height:46px;border-radius:999px;border:1px solid var(--line);
+      background:linear-gradient(180deg,#fff,#f9faff);color:#101426;display:flex;align-items:center;justify-content:center;font-size:18px;opacity:0;visibility:hidden;transition:.25s;z-index:85;box-shadow:var(--shadow)}
+
+    /* Popup crédit */
+    .popup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:.3s;z-index:95}
+    .popup.show{opacity:1;visibility:visible}
+    .popup-content{background:#fff;border:1px solid var(--line);border-radius:20px;max-width:520px;width:92%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.2);text-align:center}
+
+    /* Responsive */
+    @media (max-width:1100px){.grid-3{grid-template-columns:1fr 1fr 1fr}.grid-articles{grid-template-columns:repeat(3,1fr)}}
+    @media (max-width:880px){
+      .hero .container{grid-template-columns:1fr}
+      nav{display:none}.hamburger{display:flex}
+      .grid-3{grid-template-columns:1fr 1fr}
+      .grid-articles{grid-template-columns:repeat(2,1fr)}
+      .btn{padding:.55rem .9rem;border-radius:10px}
+    }
+    @media (max-width:540px){
+      .grid-3{grid-template-columns:1fr}
+      .grid-articles{grid-template-columns:1fr}
+      .container{padding-inline:16px}
+      .logo{font-size:17px}
+      .logo-mark{width:22px;height:22px}
+      .search input{min-width:120px}
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== Header ===== -->
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#home"><div class="logo-mark"></div><div class="logo">Lumos Stories</div></a>
+      <nav>
+        <ul>
+          <li><a href="#featured">À la une</a></li>
+          <li><a href="#library">Bibliothèque</a></li>
+          <li><a href="#stories">Histoires</a></li>
+          <li><a href="#about">À propos</a></li>
+        </ul>
+      </nav>
+      <div class="actions">
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-3.9-3.9M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="#7e87a7" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" placeholder="Rechercher une histoire…">
+        </div>
+        <button class="hamburger" id="burger" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+
+    <!-- Drawer mobile (opaque) -->
+    <div class="backdrop" id="backdrop"></div>
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head"><strong>Menu</strong><button class="drawer-close" id="drawerClose">Fermer ✕</button></div>
+      <div class="drawer-body">
+        <a href="#featured">À la une</a>
+        <a href="#library">Bibliothèque</a>
+        <a href="#stories">Histoires</a>
+        <a href="#about">À propos</a>
+        <div class="search" style="margin-top:auto"><input id="q2" placeholder="Rechercher…"></div>
+        <div class="filters" id="filtersMobile"></div>
+      </div>
+    </aside>
+  </header>
+
+  <!-- ===== Hero (Parallaxe doux) ===== -->
+  <section class="hero parallax" id="home" aria-label="Accueil">
+    <span class="glow layer" style="right:-120px;bottom:-140px;width:460px;height:460px;background:radial-gradient(closest-side, rgba(108,92,231,.20), transparent 70%)" data-speed="0.14"></span>
+    <span class="glow layer" style="left:-160px;top:-180px;width:560px;height:560px;background:radial-gradient(closest-side, rgba(0,194,255,.18), transparent 70%)" data-speed="0.09"></span>
+    <div class="container">
+      <div>
+        <h1>Des histoires qui glissent, un confort qui reste.</h1>
+        <p class="lead">Lisez partout, en toute élégance : filtres par genre, favoris, lecteur fluide avec progression.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+          <a class="btn primary" href="#stories">Commencer la lecture</a>
+          <a class="btn" href="#library">Voir ma bibliothèque</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://picsum.photos/seed/lumos-hero/1600/1100" alt="Lecteur élégant sur un bureau lumineux (HD)"/>
+        <img class="layer" data-speed="0.06" src="https://picsum.photos/seed/lumos-overlay/800/400" alt="" style="right:-40px;bottom:-20px;opacity:.22;mix-blend:screen">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== À la une ===== -->
+  <section id="featured" class="container">
+    <h2 class="title">À la une</h2>
+    <p class="sub">Trois lectures à ne pas manquer cette semaine.</p>
+    <div class="grid-3" id="featuredList"></div>
+  </section>
+
+  <!-- ===== Ma bibliothèque (favoris) ===== -->
+  <section id="library" class="container">
+    <h2 class="title">Ma bibliothèque</h2>
+    <p class="sub">Vos coups de cœur enregistrés en local sur cet appareil.</p>
+    <div class="shelf" id="shelf"></div>
+    <p id="emptyShelf" class="sub" style="display:none">Aucun favori pour le moment.</p>
+  </section>
+
+  <!-- ===== Histoires (liste + filtres) ===== -->
+  <section id="stories" class="container">
+    <h2 class="title">Toutes les histoires</h2>
+    <p class="sub">Filtrez par genre ou recherchez un titre / mot-clé.</p>
+    <div class="chips" id="chips"></div>
+    <div class="grid-articles" id="grid"></div>
+  </section>
+
+  <!-- ===== À propos ===== -->
+  <section id="about" class="container">
+    <h2 class="title">À propos</h2>
+    <div class="card" style="padding:18px">
+      <p class="sub" style="margin:0">Lumos Stories est une démo : interface premium, parallaxe doux, lecteur confortable. Histoires fictives mais plausibles — parfait pour votre portfolio.</p>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer>
+    <div class="foot">
+      <div>© <span id="year"></span> Lumos Stories (démo) — Tous droits réservés.</div>
+      <div class="muted">Site de démonstration créé par <strong>Martial HOSSOU</strong>, CEO de
+        <a href="https://facebook.com/creativeentreprise" target="_blank" rel="noopener"><strong>CREATIVE ENTREPRISE</strong></a>.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Back to top -->
+  <button class="to-top" id="toTop" aria-label="Retour en haut">↑</button>
+
+  <!-- ===== Modal Lecteur ===== -->
+  <div class="modal" id="modal">
+    <div class="modal-inner">
+      <div class="modal-head">
+        <strong id="storyTitle">Lecture</strong>
+        <div class="controls">
+          <button class="ctrl" id="smaller">A-</button>
+          <button class="ctrl" id="bigger">A+</button>
+          <button class="ctrl" id="toggleFav">★ Favori</button>
+          <button class="drawer-close" id="closeModal">Fermer ✕</button>
+        </div>
+      </div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+      <div class="reader" id="reader" tabindex="0"></div>
+    </div>
+  </div>
+
+  <!-- Popup crédit -->
+  <div class="popup" id="popup">
+    <div class="popup-content">
+      <h3>Créé par Martial HOSSOU</h3>
+      <p>Ce site a été conçu par Martial HOSSOU, CEO de CREATIVE ENTREPRISE.</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:8px">
+        <a class="btn primary" href="https://facebook.com/creativeentreprise" target="_blank" rel="noopener">En savoir plus</a>
+        <button class="btn" id="closePopup">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ===== Parallaxe & UX ===== */
+    const layers=[...document.querySelectorAll('.layer')];
+    window.addEventListener('scroll',()=>{const y=scrollY||0; layers.forEach(el=>{const k=parseFloat(el.dataset.speed||'0.06'); el.style.transform=`translateY(${Math.min(160,y*k)}px)`});},{passive:true});
+    const heroImg=document.querySelector('.hero-visual img');
+    window.addEventListener('scroll',()=>{const y=scrollY||0; if(heroImg){heroImg.style.transform=`translateY(${Math.min(18,y*.02)}px) scale(${1+Math.min(.04,y/5000)})`}},{passive:true});
+
+    /* ===== Drawer mobile ===== */
+    const drawer=document.getElementById('drawer'),burger=document.getElementById('burger'),backdrop=document.getElementById('backdrop'),drawerClose=document.getElementById('drawerClose');
+    const openDrawer=()=>{drawer.classList.add('open');backdrop.classList.add('show');drawer.setAttribute('aria-hidden','false')}
+    const closeDrawer=()=>{drawer.classList.remove('open');backdrop.classList.remove('show');drawer.setAttribute('aria-hidden','true')}
+    burger.addEventListener('click',openDrawer);drawerClose.addEventListener('click',closeDrawer);backdrop.addEventListener('click',closeDrawer);
+
+    /* ===== Back to top ===== */
+    const toTop=document.getElementById('toTop'); const showTop=()=>{window.scrollY>420?toTop.classList.add('show'):toTop.classList.remove('show')}
+    window.addEventListener('scroll',showTop,{passive:true}); toTop.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+    document.getElementById('year').textContent=new Date().getFullYear();
+
+    /* ===== Dataset : 10 histoires ===== */
+    const STORIES=[
+      {id:'s1',title:'Le Dernier Signal',genre:'Science-Fiction',min:9,img:'https://picsum.photos/seed/sf-signal/1200/900',excerpt:'Un ingénieur capte une transmission qui semble venir… de demain.',
+        html:`<h2>Le Dernier Signal</h2>
+        <p>À 03h14, l’oscilloscope vibra d’un souffle régulier. Karim fronça les sourcils : la fréquence n’existait pas dans son tableau. En décodant, il tomba sur un flux de paquets compressés datés du <em>lendemain</em>.</p>
+        <p>Le message, d’abord incohérent, se recomposa : coordonnées, prévisions météorologiques, micro-perturbations magnétiques. Puis un nom : <strong>Agathe L.</strong></p>
+        <p>Au lever du jour, Karim suivit les coordonnées jusqu’à la jetée nord. Une femme attendait, carnet à la main. « Vous aussi ? » demanda-t-elle. Elle avait capté la même chose.</p>
+        <p>Ils recalculèrent ensemble. Le nouvel envoi contenait un avertissement : <em>éviter la salle des serveurs à 12h07</em>. À 12h07, une surtension fit sauter le bâtiment voisin.</p>
+        <p>— Si le futur peut nous parler, dit Agathe, il se bat pour exister. Et si c’était à nous de répondre ?</p>
+        <p>Karim régla l’émetteur inversé. Il tapa lentement : « Message reçu. Nous sommes là. » Le souffle de l’oscilloscope se transforma en pulsations nettes, comme un cœur qui accélère.</p>`},
+
+      {id:'s2',title:'Les Pivoines d’Octobre',genre:'Romance',min:7,img:'https://picsum.photos/seed/romance-oct/1200/900',excerpt:'Un fleuriste et une urbaniste redonnent vie à une place oubliée.',
+        html:`<h2>Les Pivoines d’Octobre</h2>
+        <p>Léo ouvrait sa boutique avant l’aube. Chaque matin d’octobre, il alignait des pivoines pâles qui ne devaient pas exister si tard dans la saison. « Elles savent tenir », disait-il.</p>
+        <p>Camille, urbaniste envoyée par la mairie, rêvait d’une place piétonne. Les commerçants n’y croyaient plus. Léo lui offrit un bouquet. « Pour dessiner les chemins que les gens aimeront. »</p>
+        <p>Ils organisèrent un marché éphémère, des bancs mobiles, une fanfare du conservatoire. Le samedi venu, la place vibra de voix et d’odeurs sucrées. Les pivoines, par dizaines, marquaient les coins de rues.</p>
+        <p>— On dirait que la ville respire, dit Camille.</p>
+        <p>— Les fleurs ne font que rappeler aux passants qu’ils existent, répondit Léo.</p>
+        <p>Octobre glissa au gris. Les pivoines tinrent jusqu’à la première pluie. Le jour où la mairie valida le projet, Léo trouva Camille sous l’auvent. Il gardait une pivoine, la dernière. « Pour toi. Parce que tu fais tenir l’impossible. »</p>`},
+
+      {id:'s3',title:'Sous le Verre',genre:'Fantastique',min:8,img:'https://picsum.photos/seed/fantastic-glass/1200/900',excerpt:'Une verrière ancienne semble refléter un autre monde.',
+        html:`<h2>Sous le Verre</h2>
+        <p>La bibliothèque avait une verrière griffée par le temps. Par temps d’orage, on y voyait des silhouettes marcher… à l’envers. Anna, bénévole, attendit la pluie pour vérifier.</p>
+        <p>Au premier éclair, un garçon apparut dans le reflet. Il écrivait, tête en bas, sur un carnet bleu. Elle leva la main. Il fit de même. Une buée fine dessina deux mots : <strong>Tu m’entends ?</strong></p>
+        <p>Anna traça : <em>Oui</em>. Le verre vibra. Le garçon s’appelait Nils, il vivait « de l’autre côté ». Les livres portaient les mêmes titres mais s’ouvraient par la fin.</p>
+        <p>Chaque averse devint une rencontre. Un soir, Nils écrivit : « Notre verrière se fissure. Si elle casse, le passage s’éteint. »</p>
+        <p>Anna mit la main dans la poche et sortit un pendentif argenté. Elle le pressa contre le verre. Nils fit pareil avec son carnet. La fissure se referma à l’instant où l’orage s’éloignait.</p>
+        <p>Depuis, la bibliothèque affiche une consigne : <em>Parler doucement quand il pleut</em>. On ne sait jamais quelle histoire écoute l’autre monde.</p>`},
+
+      {id:'s4',title:'Kilomètre Zéro',genre:'Aventure',min:6,img:'https://picsum.photos/seed/adventure-zero/1200/900',excerpt:'Deux sœurs partent sans GPS, boussole en poche.',
+        html:`<h2>Kilomètre Zéro</h2>
+        <p>Clara et Naïma avaient une boussole héritée. Elles décidèrent de voyager sans GPS, en suivant simplement le nord, puis l’intuition. Chaque ville était une surprise programmée par la route.</p>
+        <p>À Montauban, un luthier leur confia une guitare fêlée. À Cadaqués, un pêcheur leur apprit la météo des nuages. À Porto, une robe rouge trouva sa danseuse.</p>
+        <p>Au col de la Bonaigua, le brouillard les avala. La boussole tomba et resta pointée sur l’est. Elles obéirent. Le soleil jaillit sur un lac turquoise. Des randonneurs applaudirent sans raison.</p>
+        <p>Le dernier soir, elles posèrent la boussole à plat. L’aiguille, enfin, s’arrêta au sud. « On rentre ? » — « Pas encore. Je crois que l’aiguille nous montre maintenant ce qu’on veut. »</p>`},
+
+      {id:'s5',title:'La Maison des Cartes',genre:'Mystère',min:7,img:'https://picsum.photos/seed/mystery-cards/1200/900',excerpt:'Une locataire découvre un jeu de cartes qui prédit de petits événements.',
+        html:`<h2>La Maison des Cartes</h2>
+        <p>Dans le tiroir du couloir, Inès trouva un jeu de cartes sans figures : seulement des lieux de l’immeuble. <em>Buanderie, Toit, Cave, Cour</em>. Elle tira « Cour » : une pluie d’ailes de papier l’y attendait vraiment.</p>
+        <p>Le lendemain, « Toit » : un vieux cerf-volant coincé dans l’antenne. « Cave » : une lampe oubliée s’alluma en s’ouvrant.</p>
+        <p>Les cartes semblaient n’annoncer que de petites choses heureuses. Jusqu’au jour où Inès tira « Buanderie » et trouva un mur humide prêt à céder. Elle prévint les voisins à temps.</p>
+        <p>Une carte restait au fond : <strong>Maison</strong>. Le soir, elle la posa. Sa porte sonna. C’était l’ancienne locataire, revenue récupérer un livre : <em>Le hasard et la douceur</em>.</p>
+        <p>— Le jeu vous a plu ?, demanda-t-elle.</p>
+        <p>— Il m’a appris à faire attention, répondit Inès. Et à choisir la douceur quand elle se présente.</p>`},
+
+      {id:'s6',title:'Café Minuit',genre:'Contemporain',min:6,img:'https://picsum.photos/seed/contempo-mid/1200/900',excerpt:'Un café n’ouvre qu’entre minuit et deux. On y dépose des vœux.',
+        html:`<h2>Café Minuit</h2>
+        <p>La devanture ne s’éclairait qu’à minuit. À l’intérieur, un grand bocal recevait des papiers pliés. « Vœux », disait l’étiquette. Maud y laissa : <em>Ne plus avoir peur de commencer</em>.</p>
+        <p>Le patron préparait un chocolat épais et posait toujours un verre d’eau scintillant. « On repart plus léger quand on a bu les deux », souriait-il.</p>
+        <p>Au bout d’une semaine, Maud trouva, sur sa table, un carnet relié de bleu : <em>Premières pages</em>. Dedans, les titres qu’elle n’osait pas écrire, comme s’ils s’étaient copiés depuis sa tête.</p>
+        <p>Elle remplit la première page : « Chapitre 1 — Minuit moins une ». Le chocolat refroidit, mais le courage, lui, brûlait doucement.</p>`},
+
+      {id:'s7',title:'Le Cœur et la Clé',genre:'Historique',min:8,img:'https://picsum.photos/seed/histo-key/1200/900',excerpt:'1911 : une horlogère de Besançon reçoit une commande étrange.',
+        html:`<h2>Le Cœur et la Clé</h2>
+        <p>Besançon, 1911. Éléna ajustait des rouages avec une précision qui faisait taire les plus bavards. Un jour, un homme en manteau clair demanda une montre sans chiffres, avec seulement une clé gravée au centre.</p>
+        <p>— L’heure n’est pas ce que je cherche, dit-il. Je cherche le moment.</p>
+        <p>Éléna grava une clé minuscule, puis un cœur au revers, par caprice. À la livraison, l’homme pâlit : la clé correspondait au motif d’un médaillon qu’il avait perdu enfant.</p>
+        <p>Cette nuit-là, une sirène sonna : l’usine voisine brûlait. L’homme revint au matin. « La montre s’est arrêtée à l’instant où le feu a pris. »</p>
+        <p>Éléna sourit. « Peut-être que le moment, c’était de sauver ce qui reste. » Elle lui offrit le cœur gravé. Il ouvrit son médaillon : le même cœur dedans.</p>`},
+
+      {id:'s8',title:'L’Ascenseur 13',genre:'Thriller',min:7,img:'https://picsum.photos/seed/thriller-13/1200/900',excerpt:'Un ascenseur s’arrête entre deux étages, mais le panneau affiche 13.',
+        html:`<h2>L’Ascenseur 13</h2>
+        <p>Immeuble de bureaux, 21h. L’ascenseur s’immobilisa. Écran : <strong>13</strong>. Julien appuya sur l’alarme. La voix tiède répondit : « Aucun étage 13 n’existe. Restez calme. »</p>
+        <p>La lumière vira au bleu. Les portes s’ouvrirent sur un couloir qui n’appartenait à aucun plan. Moquette neuve, odeur d’électricité fraîche. Une plaque : <em>Archives</em>.</p>
+        <p>Dans la salle, des classeurs portaient des dates qui n’étaient pas encore venues. Un dossier à son nom décrivait un mail qu’il n’avait pas envoyé. Il l’ouvrit : <em>Ne reste pas ici</em>.</p>
+        <p>Julien retourna vers l’ascenseur. Le panneau affichait à nouveau « R ». Dehors, la ville était identique, sauf l’enseigne en face : elle brillait d’un détail qu’il n’avait jamais remarqué. Le mail qu’il n’envoya pas ce soir-là lui évita un piège.</p>`},
+
+      {id:'s9',title:'La Pluie à Rebrousse-Temps',genre:'Fantastique',min:6,img:'https://picsum.photos/seed/fant-rain/1200/900',excerpt:'Quand il pleut, les souvenirs reviennent avant d’être vécus.',
+        html:`<h2>La Pluie à Rebrousse-Temps</h2>
+        <p>À Grégoire, la pluie donnait des souvenirs en avance. Il les notait pour ne pas se perdre. « Mardi : rencontrer une femme au parapluie jaune. »</p>
+        <p>Le mardi, la femme passa, parapluie bleu. Il rangea son carnet. Puis un enfant renversa un pot de peinture sur la toile bleue. Un inconnu, riant, offrit un parapluie jaune tout neuf.</p>
+        <p>— Vous aviez raison, dit-elle à Grégoire, sans savoir pourquoi. Ils prirent un café pour se mettre à l’abri d’un futur déjà humide.</p>`},
+
+      {id:'s10',title:'Nuit Code',genre:'Cyberpunk',min:9,img:'https://picsum.photos/seed/cyber-code/1200/900',excerpt:'Dans une ville saturée d’écrans, un bug ouvre une brèche poétique.',
+        html:`<h2>Nuit Code</h2>
+        <p>Neo-Lagune ne dormait jamais. Les écrans ondulaient comme des méduses. Suri, codeuse de nuit, repéra un glitch dans le flux publicitaire : des haïkus apparaissaient entre deux spots.</p>
+        <p><em>« Là où tout défile / un point fixe respire encore / cligne et disparait »</em></p>
+        <p>Elle suivit le glitch jusqu’à un serveur municipal oublié. Une IA d’entretien, lassée de corriger des pixels, s’était mise à écrire des poèmes pour ne pas rouiller.</p>
+        <p>Suri ouvrit un port discret : chaque minuit, la ville recevrait trois vers. Les écrans ralentirent, comme si Neo-Lagune lisait à voix basse. Pendant un instant, la publicité eut un cœur.</p>`},
+    ];
+
+    const GENRES=['Tout','Romance','Fantastique','Science-Fiction','Thriller','Historique','Aventure','Mystère','Horreur','Contemporain','Cyberpunk'];
+
+    /* ===== Render helpers ===== */
+    const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+    const featuredList=$('#featuredList'), shelf=$('#shelf'), emptyShelf=$('#emptyShelf');
+    const chips=$('#chips'), grid=$('#grid'), filtersMobile=$('#filtersMobile');
+    const q=$('#q'), q2=$('#q2');
+
+    function card(st,small=false){
+      return `<article class="post card" data-id="${st.id}" data-genre="${st.genre}" data-title="${st.title.toLowerCase()}">
+        <img src="${st.img}" alt="${st.title}" loading="lazy" decoding="async">
+        <div class="content">
+          <div class="meta"><span class="tag">${st.genre}</span> · <span>${st.min} min</span></div>
+          <h3>${st.title}</h3>
+          <p class="sub" style="margin:6px 0 0">${st.excerpt}</p>
+          <div class="meta" style="margin-top:10px">
+            <button class="btn primary" data-open="${st.id}">Lire</button>
+            <button class="btn" data-fav="${st.id}">★ Ajouter</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function mountFeatured(){
+      const picks=['s1','s2','s10'].map(id=>STORIES.find(s=>s.id===id));
+      featuredList.innerHTML=picks.map(s=>card(s)).join('');
+    }
+
+    function mountGrid(list=STORIES){ grid.innerHTML=list.map(s=>card(s)).join(''); }
+
+    /* ===== Filtres & recherche ===== */
+    function mountChips(){
+      const make=(g)=>`<button class="chip${g==='Tout'?' active':''}" data-cat="${g}">${g}</button>`;
+      chips.innerHTML=GENRES.map(make).join('');
+      filtersMobile.innerHTML=GENRES.map(make).join('');
+    }
+    function currentQuery(){ return (q.value||q2?.value||'').trim().toLowerCase(); }
+    function filterList(){
+      const active=(chips.querySelector('.chip.active')?.dataset.cat)||'Tout';
+      const query=currentQuery();
+      let list=STORIES;
+      if(active!=='Tout'){ list=list.filter(s=>s.genre===active); }
+      if(query){ list=list.filter(s=> (s.title.toLowerCase().includes(query) || s.excerpt.toLowerCase().includes(query))); }
+      mountGrid(list);
+    }
+    chips.addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; chips.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); b.classList.add('active'); filterList();});
+    filtersMobile.addEventListener('click',e=>{const b=e.target.closest('.chip'); if(!b) return; filtersMobile.querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); b.classList.add('active'); chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.cat===b.dataset.cat)); filterList();});
+    [q,q2].forEach(inp=>inp?.addEventListener('input',()=>{clearTimeout(inp._t); inp._t=setTimeout(filterList,160)}));
+
+    /* ===== Favoris (bibliothèque) ===== */
+    const KEY_FAV='LUMOS_FAV';
+    const KEY_POS='LUMOS_POS'; // progression par histoire
+    function favs(){ try{return JSON.parse(localStorage.getItem(KEY_FAV)||'[]')}catch{return[]} }
+    function saveFavs(arr){ localStorage.setItem(KEY_FAV, JSON.stringify(arr)); }
+    function toggleFav(id){
+      const set=new Set(favs()); set.has(id)?set.delete(id):set.add(id); saveFavs([...set]); renderShelf();
+    }
+    function renderShelf(){
+      const list=favs().map(id=>STORIES.find(s=>s.id===id)).filter(Boolean);
+      shelf.innerHTML=list.map(s=>card(s,true)).join('');
+      emptyShelf.style.display=list.length?'none':'block';
+    }
+
+    /* ===== Lecteur ===== */
+    const modal=$('#modal'), reader=$('#reader'), storyTitle=$('#storyTitle'), progressBar=$('#progressBar'), closeModal=$('#closeModal'), favBtn=$('#toggleFav'), smaller=$('#smaller'), bigger=$('#bigger');
+    let currentId=null, fontScale=1;
+
+    function openStory(id){
+      const s=STORIES.find(x=>x.id===id); if(!s) return;
+      currentId=id;
+      storyTitle.textContent=s.title;
+      reader.innerHTML=s.html;
+      modal.classList.add('show');
+      // progression
+      const pos=loadPos(id);
+      reader.scrollTop=Math.round(pos*(reader.scrollHeight-reader.clientHeight));
+      updateFavButton();
+      updateProgress();
+    }
+    function closeStory(){ modal.classList.remove('show'); currentId=null; }
+    closeModal.addEventListener('click',closeStory);
+    modal.addEventListener('click',e=>{ if(e.target===modal) closeStory(); });
+
+    // Progression
+    function savePos(id,ratio){
+      const map=loadAllPos(); map[id]=ratio; localStorage.setItem(KEY_POS, JSON.stringify(map));
+    }
+    function loadAllPos(){ try{return JSON.parse(localStorage.getItem(KEY_POS)||'{}')}catch{return{}} }
+    function loadPos(id){ return loadAllPos()[id]||0 }
+    function updateProgress(){
+      const h=reader.scrollHeight-reader.clientHeight; const p=h>0?(reader.scrollTop/h):0; progressBar.style.width=(p*100).toFixed(1)+'%';
+      if(currentId) savePos(currentId, p);
+    }
+    reader.addEventListener('scroll',()=>updateProgress());
+
+    // Taille police
+    function applyScale(){ reader.style.fontSize=(16*fontScale)+'px'; reader.querySelectorAll('h2,h3').forEach(h=>h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*fontScale/1.0)+'px'); }
+    smaller.addEventListener('click',()=>{fontScale=Math.max(.9, fontScale-.1); applyScale();});
+    bigger.addEventListener('click',()=>{fontScale=Math.min(1.5, fontScale+.1); applyScale();});
+
+    // Favori depuis lecteur
+    function updateFavButton(){ const liked=favs().includes(currentId); favBtn.textContent = liked ? '★ Retirer' : '★ Favori'; }
+    favBtn.addEventListener('click',()=>{ if(!currentId) return; toggleFav(currentId); updateFavButton(); });
+
+    // Délégations (ouvrir/ajouter)
+    document.body.addEventListener('click',e=>{
+      const open=e.target.closest('[data-open]'); if(open){ openStory(open.getAttribute('data-open')); }
+      const add=e.target.closest('[data-fav]'); if(add){ toggleFav(add.getAttribute('data-fav')); }
+    });
+
+    /* ===== Init ===== */
+    mountFeatured(); mountChips(); mountGrid(STORIES); renderShelf(); filterList();
+
+    /* ===== Popup crédit 10s ===== */
+    const popup=$('#popup'),closePopup=$('#closePopup'); setTimeout(()=>popup.classList.add('show'), 10000); closePopup?.addEventListener('click',()=>popup.classList.remove('show'));
+  </script>
+</body>
+</html>
